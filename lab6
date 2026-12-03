@@ -1,0 +1,84 @@
+select avg(pensja) 
+from employee
+;
+select  JOB_POSITION_ID,avg(pensja), COUNT(*)
+from employee 
+group by JOB_POSITION_ID
+;
+select avg(2026-year(BIRTH_DATE)), DEPARTMENT_ID
+from employee
+group by department_id
+;
+
+select department_id, sum(pensja)
+from employee
+group by DEPARTMENT_ID
+order by sum(pensja) desc
+;
+select job_position_id, avg(pensja)
+from employee
+group by JOB_POSITION_ID
+having count(JOB_POSITION_ID) >=3
+and 
+avg(pensja)>3000
+;
+select count(distinct pensja), department_id
+from employee
+group by DEPARTMENT_ID
+having count(DEPARTMENT_ID)>4
+;
+
+create table department as select * from company_2025.DEPARTMENT;
+create table job_position as select * from company_2025.JOB_POSITION;
+select department.DEPARTMENT_NAME, count(employee.DEPARTMENT_ID) as liczba_pracownikow
+from department
+join employee 
+on department.DEPARTMENT_ID=employee.DEPARTMENT_ID
+group by DEPARTMENT_NAME
+;
+select department.DEPARTMENT_NAME,group_concat(concat(employee.first_name, ' ', employee.last_name)) as pracownicy
+from department
+join employee on department.DEPARTMENT_ID=employee.DEPARTMENT_ID
+group by  department.DEPARTMENT_NAME
+;
+
+select employee.LAST_NAME, job_position.POSITION_NAME
+from job_position
+natural join employee
+where year(employee.birth_date) between 1990 AND 1999
+;
+select concat(employee.first_name, ' ', employee.last_name)
+from job_position
+natural join employee
+where job_position.POSITION_NAME='Magazynier'
+order by year(employee.birth_date) desc
+;
+select c1.SHORT_NAME, c2.SHORT_NAME
+from client c1
+join client c2
+on c1.CLIENT_ID=c2.CLIENT_ID+5
+;
+
+select avg(employee.pensja),job_position.POSITION_NAME
+from employee
+natural join department
+natural join job_position
+WHERE department.DEPARTMENT_NAME != 'IT' 
+AND department.DEPARTMENT_NAME != 'HR'
+group by job_position.POSITION_NAME
+having count(employee.EMPLOYEE_NAME)  > 3
+;
+select job_position.POSITION_NAME,
+		employee.FIRST_NAME,
+        employee.LAST_NAME,
+        min(employee.BIRTH_DATE),
+        max(employee.BIRTH_DATE),
+        department.DEPARTMENT_NAME
+from employee
+natural join job_position
+natural join department
+group by job_position.POSITION_NAME,
+	employee.FIRST_NAME,
+    employee.LAST_NAME,
+    department.DEPARTMENT_NAME
+;
