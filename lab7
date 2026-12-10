@@ -1,0 +1,130 @@
+select client.client_id 
+from infs_krzeminskit.client
+left join infs_krzeminskit.order
+on infs_krzeminskit.client.CLIENT_ID= infs_krzeminskit.order.CLIENT_ID
+where infs_krzeminskit.order.order_id is null
+group by infs_krzeminskit.client.client_id
+;
+
+create table unit as select * from company_2025.UNIT_OF_MEASUREMENT;
+create table inventory as select * from company_2025.INVENTORY;
+select unit_name
+from inventory
+right join unit
+on inventory.UNIT_ID=unit.UNIT_ID
+where inventory.unit_id is null
+;
+
+create table product as select * from company_2025.PRODUCT;
+create table order_position as select * from company_2025.ORDER_POSITION;
+select avg(purchase_price - sell_price), product_name
+from product
+natural join order_position
+group by PRODUCT_NAME
+order by avg(sell_price-PURCHASE_PRICE) asc
+;
+
+##############################################################################
+
+select distinct department_name
+from department
+natural join employee
+natural join infs_krzeminskit.order
+;
+
+select DEPARTMENT_NAME,sum(order_position.sell_price)
+from department
+natural join employee
+natural join infs_krzeminskit.order
+natural join order_position
+group by DEPARTMENT_NAME
+;
+
+create table order_status as select * from company_2025.ORDER_STATUS;
+select DEPARTMENT_NAME, status_name  ,sum(order_position.sell_price)
+from department
+natural join employee
+natural join infs_krzeminskit.order
+natural join order_status
+natural join order_position 
+group by DEPARTMENT_NAME, order_status.status_name
+;
+
+###########################################################################################
+
+select concat(product_name," (", description, ")")
+from product
+;
+
+select concat_ws(", ", product_id, category_id, product_name, purchase_price, description)
+from product
+;
+
+select  department_name, group_concat(concat(first_name, " ", last_name) SEPARATOR ", ")
+from department
+natural join employee
+group by department_name
+;
+
+create table category as select * from company_2025.CATEGORY;
+select category_name, group_concat(product_name separator ", ")
+from category
+natural join product 
+left join order_position
+on order_position.PRODUCT_ID=product.PRODUCT_ID
+where order_position.PRODUCT_ID is null
+group by category_name
+;
+
+###########################################################################################
+
+
+select order_id, if(infs_krzeminskit.order.order_status in(3,4,7,10),"Zakończone","Inny")
+from infs_krzeminskit.order 
+;
+
+select PRODUCT_NAME,
+		CASE
+			WHEN amount=0 THEN "brak"
+            WHEN amount BETWEEN 1 AND 9 THEN "Mała ilość"
+            WHEN amount between 10 and 30 THEN "Średnia ilość"
+            when amount>30 THEN "Duża ilość"
+		END as dostepnosc
+FROM product
+natural join inventory
+;        
+
+SELECT ifnull(tax_identifier,"Klient indywidualny")
+from client
+;
+
+###########################################################################################
+
+
+create table client_address as select * from company_2025.CLIENT_ADDRESS;
+select city, substr(postal_code,1,2)
+from client_address
+;
+
+select city, group_concat(DISTINCT substr(postal_code,1,2) separator ", ")
+from client_address
+group by city
+;
+
+select substr(street,5, length(street)-6)
+from client_address
+;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
